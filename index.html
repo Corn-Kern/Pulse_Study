@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- iOS & PWA Meta Tags -->
+  <title>PulseStudy — EMT & Study PWA</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PulseStudy" />
+  <meta name="theme-color" content="#0f172a" id="theme-color-meta" />
+  
+  <!-- Inter Font & Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            iosBgLight: '#F2F2F7',
+            iosCardLight: '#FFFFFF',
+            iosBgDark: '#000000',
+            iosCardDark: '#1C1C1E',
+            iosSubDark: '#2C2C2E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Safe area insets for iPhone notch / Dynamic Island & Home Indicator */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Smooth 3D Flashcard Flip */
+    .perspective { perspective: 1200px; }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .card-back { transform: rotateY(180deg); }
+
+    /* Tactile Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+      100% { box-shadow: 0 0 0 18px rgba(34, 197, 94, 0); }
+    }
+    .flash-correct { animation: pulseGreen 0.45s ease-out; border-color: #22c55e !important; }
+    .flash-wrong { border-color: #ef4444 !important; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-iosBgLight dark:bg-iosBgDark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-iosBgLight/85 dark:bg-iosBgDark/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80">
+    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
+      <button onclick="goHome()" class="flex items-center gap-2.5 focus:outline-none active:opacity-70 transition">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/>
+          </svg>
+        </div>
+        <span class="font-bold text-lg tracking-tight">PulseStudy</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="header-data-btn" onclick="openDataModal()" title="Manage / Update Data"
+          class="p-2 rounded-xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+          </svg>
+        </button>
+        <button onclick="toggleTheme()" title="Toggle Dark/Light Mode"
+          class="p-2 rounded-xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 active:scale-95 transition">
+          <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 flex flex-col">
+
+    <!-- 1. HOME DASHBOARD -->
+    <section id="view-home" class="space-y-5">
+      <div class="space-y-1">
+        <h1 class="text-2xl font-extrabold tracking-tight">Ready to study?</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Select a category below to begin your session.</p>
+      </div>
+
+      <div class="grid gap-4">
+        <!-- EMT Study Card -->
+        <button onclick="openCategory('emt')" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-lg">EMT Study</h2>
+              <span id="stat-emt-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300">0/0 mastered</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Chapter flashcards & shuffled review</p>
+          </div>
+        </button>
+
+        <!-- Memorization Card -->
+        <button onclick="openCategory('memorization')" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-lg">Memorization</h2>
+              <span id="stat-mem-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">0/0 mastered</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Vitals, mnemonics & prefixes</p>
+          </div>
+        </button>
+
+        <!-- Timed Math Card -->
+        <button onclick="openMathSetup()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-lg">Timed Math</h2>
+              <span id="stat-math-best" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Best: 0</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Mental math & EMT drip-rate drills</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Manage / Update Data Button -->
+      <div class="pt-2">
+        <button onclick="openDataModal()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-200/70 dark:bg-iosCardDark text-slate-700 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 border border-slate-300/60 dark:border-slate-800 active:scale-[0.98] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          Manage / Update Study Data (JSON)
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. SECTION / CHAPTER FILTER VIEW -->
+    <section id="view-filter" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Home
+        </button>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input type="checkbox" id="toggle-hide-mastered" class="w-4 h-4 rounded accent-blue-600" />
+          Hide mastered
+        </label>
+      </div>
+
+      <div>
+        <h2 id="filter-title" class="text-2xl font-extrabold tracking-tight">EMT Study</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Pick a section or study everything shuffled.</p>
+      </div>
+
+      <!-- Study All Button -->
+      <button onclick="startStudyAll()" class="w-full p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold shadow-md flex items-center justify-between active:scale-[0.98] transition">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Study All (Shuffled)
+        </span>
+        <span id="filter-all-count" class="text-xs bg-white/20 px-2.5 py-1 rounded-full">0 cards</span>
+      </button>
+
+      <!-- Sections List -->
+      <div id="filter-sections-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 3. FLASHCARD STUDY VIEW -->
+    <section id="view-study" class="hidden flex-1 flex flex-col justify-between space-y-4">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <button onclick="backToFilter()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Sections
+          </button>
+          <span id="study-counter" class="text-sm font-bold text-slate-600 dark:text-slate-300">1 / 10</span>
+          <button onclick="shuffleCurrentDeck()" title="Shuffle Deck" class="p-2 rounded-xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="study-progress-bar" class="h-full bg-blue-600 transition-all duration-300 rounded-full" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Area -->
+      <div class="perspective flex-1 min-h-[300px] sm:min-h-[360px] flex items-center cursor-pointer" onclick="flipCard()">
+        <div id="flashcard-inner" class="card-inner">
+          <!-- Front -->
+          <div class="card-face bg-white dark:bg-iosCardDark rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 dark:border-slate-800 text-center">
+            <span id="card-front-badge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mb-5">Section</span>
+            <p id="card-front-text" class="text-xl sm:text-2xl font-bold leading-snug"></p>
+            <span class="mt-6 text-xs font-medium text-slate-400">Tap card to flip</span>
+          </div>
+          <!-- Back -->
+          <div class="card-face card-back bg-slate-900 dark:bg-iosSubDark text-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-700 text-center">
+            <span id="card-back-badge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 text-blue-300 mb-5">Answer</span>
+            <p id="card-back-text" class="text-base sm:text-lg font-medium leading-relaxed whitespace-pre-line"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="space-y-3 pt-2">
+        <button id="btn-mastered" onclick="toggleMastered()" class="w-full py-3 rounded-2xl font-semibold text-sm border transition active:scale-[0.98] flex items-center justify-center gap-2 bg-white dark:bg-iosCardDark border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span id="btn-mastered-label">Mark as Mastered</span>
+        </button>
+
+        <div class="grid grid-cols-3 gap-3">
+          <button onclick="prevCard()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition">← Prev</button>
+          <button onclick="flipCard()" class="py-3.5 rounded-2xl bg-blue-600 text-white font-semibold text-sm shadow-sm active:scale-95 transition">Flip</button>
+          <button onclick="nextCard()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TIMED MATH SETUP -->
+    <section id="view-math-setup" class="hidden space-y-6">
+      <button onclick="goHome()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Home
+      </button>
+
+      <div>
+        <h2 class="text-2xl font-extrabold tracking-tight">Timed Math Drills</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Build speed with mental math & EMT drip-rate calculations.</p>
+      </div>
+
+      <div class="space-y-4 bg-white dark:bg-iosCardDark p-5 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-sm">
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Problem Type</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2" id="math-type-group">
+            <button data-val="arithmetic" class="math-opt py-2.5 px-3 rounded-xl text-sm font-semibold border transition">Basic Arithmetic</button>
+            <button data-val="emt" class="math-opt py-2.5 px-3 rounded-xl text-sm font-semibold border transition">EMT Dosage & Drip</button>
+            <button data-val="mixed" class="math-opt py-2.5 px-3 rounded-xl text-sm font-semibold border transition">Mixed</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Duration</label>
+          <div class="grid grid-cols-3 gap-2 mt-2" id="math-dur-group">
+            <button data-val="30" class="math-opt py-2.5 rounded-xl text-sm font-semibold border transition">30s</button>
+            <button data-val="60" class="math-opt py-2.5 rounded-xl text-sm font-semibold border transition">60s</button>
+            <button data-val="120" class="math-opt py-2.5 rounded-xl text-sm font-semibold border transition">120s</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Difficulty</label>
+          <div class="grid grid-cols-3 gap-2 mt-2" id="math-diff-group">
+            <button data-val="easy" class="math-opt py-2.5 rounded-xl text-sm font-semibold border transition">Easy</button>
+            <button data-val="medium" class="math-opt py-2.5 rounded-xl text-sm font-semibold border transition">Medium</button>
+            <button data-val="hard" class="math-opt py-2.5 rounded-xl text-sm font-semibold border transition">Hard</button>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="startMathDrill()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md active:scale-[0.98] transition">
+        Start Drill
+      </button>
+    </section>
+
+    <!-- 5. TIMED MATH ACTIVE DRILL -->
+    <section id="view-math-play" class="hidden flex-1 flex flex-col justify-between space-y-4">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-sm font-bold">
+          <button onclick="endMathEarly()" class="text-rose-500">Quit</button>
+          <div class="flex items-center gap-3">
+            <span class="text-emerald-600 dark:text-emerald-400">Score: <span id="math-score">0</span></span>
+            <span class="text-amber-500">🔥 <span id="math-streak">0</span></span>
+            <span id="math-timer-text" class="w-10 text-right font-mono">60s</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="math-timer-bar" class="h-full bg-emerald-500 transition-all duration-100 rounded-full" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Question Box -->
+      <div id="math-card" class="bg-white dark:bg-iosCardDark rounded-3xl p-6 border-2 border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-3 transition">
+        <span id="math-q-tag" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Arithmetic</span>
+        <p id="math-question" class="text-xl sm:text-2xl font-extrabold leading-snug min-h-[3.5rem] flex items-center justify-center"></p>
+        <div id="math-feedback" class="h-6 text-sm font-bold"></div>
+      </div>
+
+      <!-- Input Display + Touch Numpad -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <input id="math-input" type="text" inputmode="decimal" readonly placeholder="Tap answer..."
+            class="flex-1 text-center text-2xl font-bold py-3 px-4 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 focus:outline-none" />
+          <button onclick="submitMathAnswer()" class="py-3 px-6 rounded-2xl bg-emerald-600 text-white font-bold text-lg active:scale-95 transition">OK</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="numpadPress('7')" class="num-btn">7</button>
+          <button onclick="numpadPress('8')" class="num-btn">8</button>
+          <button onclick="numpadPress('9')" class="num-btn">9</button>
+          <button onclick="numpadPress('4')" class="num-btn">4</button>
+          <button onclick="numpadPress('5')" class="num-btn">5</button>
+          <button onclick="numpadPress('6')" class="num-btn">6</button>
+          <button onclick="numpadPress('1')" class="num-btn">1</button>
+          <button onclick="numpadPress('2')" class="num-btn">2</button>
+          <button onclick="numpadPress('3')" class="num-btn">3</button>
+          <button onclick="numpadPress('.')" class="num-btn">.</button>
+          <button onclick="numpadPress('0')" class="num-btn">0</button>
+          <button onclick="numpadBack()" class="num-btn text-rose-500">⌫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TIMED MATH SUMMARY -->
+    <section id="view-math-summary" class="hidden space-y-6 text-center py-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <h2 class="text-2xl font-extrabold">Round Complete!</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Here is how you performed:</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white dark:bg-iosCardDark p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Score</p>
+          <p id="sum-score" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-iosCardDark p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Accuracy</p>
+          <p id="sum-accuracy" class="text-3xl font-extrabold mt-1">0%</p>
+        </div>
+        <div class="bg-white dark:bg-iosCardDark p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Avg Time</p>
+          <p id="sum-avg" class="text-2xl font-extrabold mt-1">0s</p>
+        </div>
+        <div class="bg-white dark:bg-iosCardDark p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Best Streak</p>
+          <p id="sum-streak" class="text-2xl font-extrabold text-amber-500 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="openMathSetup()" class="py-3.5 rounded-2xl bg-slate-200 dark:bg-iosCardDark font-bold text-sm active:scale-95 transition">Back to Menu</button>
+        <button onclick="startMathDrill()" class="py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-sm active:scale-95 transition">Play Again</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- DATA MANAGEMENT MODAL -->
+  <div id="data-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-iosCardDark w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-lg">Manage Study Data (JSON)</h3>
+        <button onclick="closeDataModal()" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+        Edit cards directly below, import a <code class="font-mono">cards.json</code> file, or export a backup. Changes are saved to your device automatically.
+      </p>
+
+      <textarea id="json-editor" spellcheck="false"
+        class="flex-1 min-h-[240px] w-full font-mono text-xs p-3 rounded-2xl bg-slate-50 dark:bg-iosSubDark border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      <p id="json-status" class="text-xs font-semibold mt-2 min-h-[1rem]"></p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+        <button onclick="saveJsonFromEditor()" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold active:scale-95 transition">Save Changes</button>
+        <button onclick="exportJsonFile()" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold active:scale-95 transition">Export JSON</button>
+        <label class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold text-center cursor-pointer active:scale-95 transition">
+          Import JSON
+          <input type="file" accept=".json,application/json" onchange="importJsonFile(event)" class="hidden" />
+        </label>
+        <button onclick="resetDefaultData()" class="py-2.5 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold active:scale-95 transition">Reset Default</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick styling helper for numpad buttons -->
+  <style>
+    .num-btn {
+      padding: 0.9rem 0;
+      border-radius: 1rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      background: white;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.08s ease;
+    }
+    .dark .num-btn {
+      background: #1C1C1E;
+      border-color: #27272a;
+      color: #f8fafc;
+    }
+    .num-btn:active { transform: scale(0.93); }
+  </style>
+
+  <script>
+    /* =====================================================================
+       1. DEFAULT JSON STUDY DATA (Matches import/export cards.json format)
+       ===================================================================== */
+    const defaultData = {
+      emt: [
+        {
+          section: "Chapter 1: EMS Systems",
+          cards: [
+            { id: "emt-1-1", q: "What are the 4 levels of EMS licensure?", a: "1. EMR (Emergency Medical Responder)\n2. EMT (Emergency Medical Technician)\n3. AEMT (Advanced EMT)\n4. Paramedic" },
+            { id: "emt-1-2", q: "What is the difference between Online and Offline medical direction?", a: "Online: Direct radio/phone orders from a physician.\nOffline: Standing orders & written protocols established prior to calls." },
+            { id: "emt-1-3", q: "What does HIPAA protect?", a: "Protected Health Information (PHI). You may only share patient info with providers directly involved in their care or as required by law." }
+          ]
+        },
+        {
+          section: "Airway Management",
+          cards: [
+            { id: "emt-2-1", q: "When do you use a Head-Tilt, Chin-Lift vs. Jaw-Thrust maneuver?", a: "Head-Tilt/Chin-Lift: Non-trauma patients.\nJaw-Thrust: Suspected cervical spine / head / neck trauma." },
+            { id: "emt-2-2", q: "How do you properly size an OPA (Oropharyngeal Airway)?", a: "Measure from the corner of the patient's mouth to the earlobe (or angle of the jaw). Contraindicated if the patient has a gag reflex." },
+            { id: "emt-2-3", q: "What is the oxygen flow rate and delivery % for a Non-Rebreather (NRB) mask?", a: "10–15 L/min delivering roughly 80–95% FiO₂. Always pre-inflate the reservoir bag before applying." }
+          ]
+        },
+        {
+          section: "Cardiology & CPR",
+          cards: [
+            { id: "emt-3-1", q: "Adult CPR compression rate, depth, and ratio (1-rescuer)?", a: "Rate: 100–120/min\nDepth: 2–2.4 inches (5–6 cm)\nRatio: 30 compressions : 2 breaths\nAllow full chest recoil." },
+            { id: "emt-3-2", q: "What are the two shockable cardiac arrest rhythms?", a: "1. Ventricular Fibrillation (V-Fib)\n2. Pulseless Ventricular Tachycardia (pVT)" },
+            { id: "emt-3-3", q: "Contraindications for administering Nitroglycerin?", a: "Systolic BP < 100 mmHg, use of PDE-5 inhibitors (sildenafil/tadalafil) within 24–48 hrs, or suspected right ventricular MI / head injury." }
+          ]
+        },
+        {
+          section: "Trauma & Bleeding Control",
+          cards: [
+            { id: "emt-4-1", q: "What is the step-by-step control for severe external extremity bleeding?", a: "1. Direct pressure\n2. Apply tourniquet (2–3 inches proximal to wound, not over a joint) if life-threatening or uncontrolled\n3. Pack junctional wounds with hemostatic gauze." },
+            { id: "emt-4-2", q: "What are the classic signs of Beck's Triad (Cardiac Tamponade)?", a: "1. Hypotension (narrowed pulse pressure)\n2. Jugular Venous Distension (JVD)\n3. Muffled / distant heart tones" }
+          ]
+        }
+      ],
+      memorization: [
+        {
+          section: "Vital Signs & Normal Ranges",
+          cards: [
+            { id: "mem-1-1", q: "Normal Adult Vital Signs (HR, RR, BP, SpO₂)", a: "HR: 60–100 bpm\nRR: 12–20 breaths/min\nBP: ~120/80 mmHg\nSpO₂: 94–99%" },
+            { id: "mem-1-2", q: "Normal Pediatric (Child 1–8 yrs) HR & RR", a: "HR: 70–120 bpm (up to 140 in younger kids)\nRR: 15–30 breaths/min" },
+            { id: "mem-1-3", q: "Normal Infant (0–12 mos) HR & RR", a: "HR: 100–160 bpm\nRR: 25–50 breaths/min" }
+          ]
+        },
+        {
+          section: "Mnemonics (SAMPLE, OPQRST, DCAP-BTLS)",
+          cards: [
+            { id: "mem-2-1", q: "SAMPLE History", a: "S: Signs & Symptoms\nA: Allergies\nM: Medications\nP: Past pertinent medical history\nL: Last oral intake\nE: Events leading up to illness/injury" },
+            { id: "mem-2-2", q: "OPQRST (Pain Assessment)", a: "O: Onset\nP: Provocation / Palliation\nQ: Quality\nR: Region / Radiation\nS: Severity (1–10)\nT: Time" },
+            { id: "mem-2-3", q: "DCAP-BTLS (Trauma Exam)", a: "Deformities, Contusions, Abrasions, Punctures/Penetrations\nBurns, Tenderness, Lacerations, Swelling" }
+          ]
+        },
+        {
+          section: "Anatomical Prefixes",
+          cards: [
+            { id: "mem-3-1", q: "Brady- / Tachy-", a: "Brady- = Slow (e.g., bradycardia < 60 bpm)\nTachy- = Fast (e.g., tachycardia > 100 bpm)" },
+            { id: "mem-3-2", q: "Hypo- / Hyper-", a: "Hypo- = Below normal / deficient\nHyper- = Above normal / excessive" },
+            { id: "mem-3-3", q: "Dys- / A-", a: "Dys- = Difficult or painful (e.g., dyspnea)\nA- / An- = Without / absence of (e.g., apnea)" }
+          ]
+        }
+      ]
+    };
+
+    /* =====================================================================
+       2. STATE & LOCALSTORAGE
+       ===================================================================== */
+    const STORAGE_KEY_DATA = "pulsestudy_data_v1";
+    const STORAGE_KEY_MASTERED = "pulsestudy_mastered_v1";
+    const STORAGE_KEY_BEST_MATH = "pulsestudy_best_math_v1";
+    const STORAGE_KEY_THEME = "pulsestudy_theme_v1";
+
+    let appData = loadData();
+    let masteredIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_MASTERED) || "[]"));
+    let currentCategory = "emt";
+    let currentSectionIndex = null; // null = Study All
+    let activeDeck = [];
+    let currentIndex = 0;
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_DATA);
+        return saved ? JSON.parse(saved) : structuredClone(defaultData);
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+      updateHomeStats();
+    }
+
+    function saveMastered() {
+      localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify([...masteredIds]));
+      updateHomeStats();
+    }
+
+    /* =====================================================================
+       3. THEME TOGGLE & NAVIGATION
+       ===================================================================== */
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY_THEME);
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.getElementById("theme-color-meta").content = isDark ? "#000000" : "#F2F2F7";
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? "dark" : "light");
+      document.getElementById("theme-color-meta").content = isDark ? "#000000" : "#F2F2F7";
+    }
+
+    function showView(id) {
+      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary"]
+        .forEach(v => document.getElementById(v).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function goHome() {
+      stopMathTimer();
+      updateHomeStats();
+      showView("view-home");
+    }
+
+    function updateHomeStats() {
+      ["emt", "memorization"].forEach(cat => {
+        const allCards = (appData[cat] || []).flatMap(s => s.cards || []);
+        const mastered = allCards.filter(c => masteredIds.has(c.id)).length;
+        const pillId = cat === "emt" ? "stat-emt-pill" : "stat-mem-pill";
+        document.getElementById(pillId).textContent = `${mastered}/${allCards.length} mastered`;
+      });
+      const best = localStorage.getItem(STORAGE_KEY_BEST_MATH) || "0";
+      document.getElementById("stat-math-best").textContent = `Best: ${best}`;
+    }
+
+    /* =====================================================================
+       4. CATEGORY FILTER & FLASHCARD STUDY ENGINE
+       ===================================================================== */
+    function openCategory(cat) {
+      currentCategory = cat;
+      document.getElementById("filter-title").textContent = cat === "emt" ? "EMT Study" : "Memorization";
+      const sections = appData[cat] || [];
+      const allCount = sections.reduce((sum, s) => sum + (s.cards?.length || 0), 0);
+      document.getElementById("filter-all-count").textContent = `${allCount} cards`;
+
+      const listEl = document.getElementById("filter-sections-list");
+      listEl.innerHTML = "";
+
+      sections.forEach((sec, idx) => {
+        const total = sec.cards.length;
+        const done = sec.cards.filter(c => masteredIds.has(c.id)).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left bg-white dark:bg-iosCardDark p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm active:scale-[0.98] transition";
+        btn.onclick = () => startSection(idx);
+        btn.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-sm sm:text-base">${sec.section}</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done}/${total}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${pct}%"></div>
+          </div>
+        `;
+        listEl.appendChild(btn);
+      });
+
+      showView("view-filter");
+    }
+
+    function backToFilter() {
+      openCategory(currentCategory);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck(cards) {
+      const hideMastered = document.getElementById("toggle-hide-mastered").checked;
+      let filtered = hideMastered ? cards.filter(c => !masteredIds.has(c.id)) : [...cards];
+      if (!filtered.length) {
+        filtered = [...cards]; // fallback so user isn't stuck on empty deck
+      }
+      return filtered;
+    }
+
+    function startSection(idx) {
+      currentSectionIndex = idx;
+      const sec = appData[currentCategory][idx];
+      const tagged = sec.cards.map(c => ({ ...c, sectionName: sec.section }));
+      activeDeck = buildDeck(tagged);
+      currentIndex = 0;
+      renderCard();
+      showView("view-study");
+    }
+
+    function startStudyAll() {
+      currentSectionIndex = null;
+      const all = (appData[currentCategory] || []).flatMap(s =>
+        s.cards.map(c => ({ ...c, sectionName: s.section }))
+      );
+      activeDeck = shuffleArray(buildDeck(all));
+      currentIndex = 0;
+      renderCard();
+      showView("view-study");
+    }
+
+    function renderCard() {
+      if (!activeDeck.length) return;
+      const card = activeDeck[currentIndex];
+      const inner = document.getElementById("flashcard-inner");
+      inner.classList.remove("is-flipped");
+
+      document.getElementById("card-front-badge").textContent = card.sectionName || "Flashcard";
+      document.getElementById("card-back-badge").textContent = card.sectionName || "Answer";
+      document.getElementById("card-front-text").textContent = card.q;
+      document.getElementById("card-back-text").textContent = card.a;
+
+      document.getElementById("study-counter").textContent = `${currentIndex + 1} / ${activeDeck.length}`;
+      const pct = ((currentIndex + 1) / activeDeck.length) * 100;
+      document.getElementById("study-progress-bar").style.width = `${pct}%`;
+
+      updateMasteredButton(masteredIds.has(card.id));
+    }
+
+    function flipCard() {
+      document.getElementById("flashcard-inner").classList.toggle("is-flipped");
+    }
+
+    function nextCard() {
+      if (!activeDeck.length) return;
+      currentIndex = (currentIndex + 1) % activeDeck.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      if (!activeDeck.length) return;
+      currentIndex = (currentIndex - 1 + activeDeck.length) % activeDeck.length;
+      renderCard();
+    }
+
+    function shuffleCurrentDeck() {
+      activeDeck = shuffleArray(activeDeck);
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function toggleMastered() {
+      const card = activeDeck[currentIndex];
+      if (!card) return;
+      if (masteredIds.has(card.id)) masteredIds.delete(card.id);
+      else masteredIds.add(card.id);
+      saveMastered();
+      updateMasteredButton(masteredIds.has(card.id));
+    }
+
+    function updateMasteredButton(isDone) {
+      const btn = document.getElementById("btn-mastered");
+      const lbl = document.getElementById("btn-mastered-label");
+      if (isDone) {
+        btn.className = "w-full py-3 rounded-2xl font-semibold text-sm border transition active:scale-[0.98] flex items-center justify-center gap-2 bg-emerald-600 border-emerald-600 text-white shadow-sm";
+        lbl.textContent = "Mastered ✓";
+      } else {
+        btn.className = "w-full py-3 rounded-2xl font-semibold text-sm border transition active:scale-[0.98] flex items-center justify-center gap-2 bg-white dark:bg-iosCardDark border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200";
+        lbl.textContent = "Mark as Mastered";
+      }
+    }
+
+    /* =====================================================================
+       5. TIMED MATH DRILL ENGINE
+       ===================================================================== */
+    let mathConfig = { type: "mixed", duration: 60, difficulty: "medium" };
+    let mathTimer = null;
+    let mathTimeLeft = 60;
+    let mathScore = 0;
+    let mathAttempts = 0;
+    let mathStreak = 0;
+    let mathBestStreak = 0;
+    let currentMathAnswer = 0;
+    let mathAccepting = true;
+
+    function initMathSelectors() {
+      const bindGroup = (id, key) => {
+        const btns = document.querySelectorAll(`#${id} .math-opt`);
+        const sync = () => {
+          btns.forEach(b => {
+            const active = String(b.dataset.val) === String(mathConfig[key]);
+            b.className = active
+              ? "math-opt py-2.5 px-3 rounded-xl text-sm font-bold border bg-emerald-600 border-emerald-600 text-white transition"
+              : "math-opt py-2.5 px-3 rounded-xl text-sm font-semibold border bg-slate-50 dark:bg-iosSubDark border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition";
+          });
+        };
+        btns.forEach(b => b.addEventListener("click", () => { mathConfig[key] = key === "duration" ? Number(b.dataset.val) : b.dataset.val; sync(); }));
+        sync();
+      };
+      bindGroup("math-type-group", "type");
+      bindGroup("math-dur-group", "duration");
+      bindGroup("math-diff-group", "difficulty");
+    }
+
+    function openMathSetup() {
+      stopMathTimer();
+      showView("view-math-setup");
+    }
+
+    function startMathDrill() {
+      mathTimeLeft = mathConfig.duration;
+      mathScore = 0;
+      mathAttempts = 0;
+      mathStreak = 0;
+      mathBestStreak = 0;
+      mathAccepting = true;
+
+      document.getElementById("math-score").textContent = "0";
+      document.getElementById("math-streak").textContent = "0";
+      document.getElementById("math-input").value = "";
+      document.getElementById("math-feedback").textContent = "";
+
+      generateMathProblem();
+      showView("view-math-play");
+      updateTimerUI();
+
+      stopMathTimer();
+      mathTimer = setInterval(() => {
+        mathTimeLeft -= 0.1;
+        if (mathTimeLeft <= 0) {
+          mathTimeLeft = 0;
+          updateTimerUI();
+          finishMathDrill();
+        } else {
+          updateTimerUI();
+        }
+      }, 100);
+    }
+
+    function stopMathTimer() {
+      if (mathTimer) { clearInterval(mathTimer); mathTimer = null; }
+    }
+
+    function endMathEarly() {
+      stopMathTimer();
+      openMathSetup();
+    }
+
+    function updateTimerUI() {
+      document.getElementById("math-timer-text").textContent = `${Math.ceil(mathTimeLeft)}s`;
+      const pct = (mathTimeLeft / mathConfig.duration) * 100;
+      const bar = document.getElementById("math-timer-bar");
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all duration-100 rounded-full ${pct < 20 ? "bg-rose-500" : pct < 45 ? "bg-amber-500" : "bg-emerald-500"}`;
+    }
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generateMathProblem() {
+      const mode = mathConfig.type === "mixed"
+        ? (Math.random() < 0.5 ? "arithmetic" : "emt")
+        : mathConfig.type;
+
+      const diff = mathConfig.difficulty;
+      const tagEl = document.getElementById("math-q-tag");
+      const qEl = document.getElementById("math-question");
+
+      if (mode === "arithmetic") {
+        tagEl.textContent = "Basic Arithmetic";
+        const max = diff === "easy" ? 15 : diff === "medium" ? 40 : 120;
+        const ops = diff === "easy" ? ["+", "-"] : ["+", "-", "×"];
+        const op = ops[rand(0, ops.length - 1)];
+        let a = rand(2, max), b = rand(2, op === "×" ? 12 : max);
+        if (op === "-" && b > a) [a, b] = [b, a];
+        currentMathAnswer = op === "+" ? a + b : op === "-" ? a - b : a * b;
+        qEl.textContent = `${a} ${op} ${b} = ?`;
+      } else {
+        tagEl.textContent = "EMT Dosage / Drip Rate";
+        const scenarios = [
+          () => {
+            // Drip rate: (Volume * DropFactor) / Time(min)
+            const dropFactor = [10, 15, 20, 60][rand(0, 3)];
+            const timeMin = [30, 60][rand(0, 1)];
+            const gttPerMin = diff === "easy" ? rand(2, 6) * 10 : rand(15, 100);
+            const vol = Math.round((gttPerMin * timeMin) / dropFactor);
+            const exact = Math.round((vol * dropFactor) / timeMin);
+            currentMathAnswer = exact;
+            return `Infuse ${vol} mL over ${timeMin} min using a ${dropFactor} gtt/mL set. Drip rate (gtt/min)?`;
+          },
+          () => {
+            // Weight-based dosage: kg * mg/kg
+            const kg = diff === "easy" ? rand(1, 5) * 10 : rand(20, 100);
+            const dosePerKg = [0.5, 1, 2, 5][rand(0, diff === "easy" ? 2 : 3)];
+            currentMathAnswer = Number((kg * dosePerKg).toFixed(1));
+            return `Patient weighs ${kg} kg. Order: ${dosePerKg} mg/kg. Total dose (mg)?`;
+          },
+          () => {
+            // lbs to kg approximation (divide by 2.2)
+            const kg = rand(4, 11) * 10;
+            const lbs = Math.round(kg * 2.2);
+            currentMathAnswer = kg;
+            return `Convert ${lbs} lbs to kg (use 2.2 lbs/kg, round to nearest whole).`;
+          }
+        ];
+        qEl.textContent = scenarios[rand(0, scenarios.length - 1)]();
+      }
+    }
+
+    function numpadPress(ch) {
+      if (!mathAccepting) return;
+      const inp = document.getElementById("math-input");
+      if (ch === "." && inp.value.includes(".")) return;
+      inp.value += ch;
+    }
+
+    function numpadBack() {
+      const inp = document.getElementById("math-input");
+      inp.value = inp.value.slice(0, -1);
+    }
+
+    function submitMathAnswer() {
+      if (!mathAccepting) return;
+      const inp = document.getElementById("math-input");
+      const raw = inp.value.trim();
+      if (raw === "") return;
+
+      const userVal = parseFloat(raw);
+      const isCorrect = Math.abs(userVal - currentMathAnswer) <= 0.1;
+      const card = document.getElementById("math-card");
+      const fb = document.getElementById("math-feedback");
+
+      mathAttempts++;
+      mathAccepting = false;
+
+      if (isCorrect) {
+        mathScore++;
+        mathStreak++;
+        mathBestStreak = Math.max(mathBestStreak, mathStreak);
+        card.classList.add("flash-correct");
+        fb.className = "h-6 text-sm font-bold text-emerald-600";
+        fb.textContent = "Correct!";
+      } else {
+        mathStreak = 0;
+        card.classList.add("animate-shake", "flash-wrong");
+        fb.className = "h-6 text-sm font-bold text-rose-500";
+        fb.textContent = `Answer: ${currentMathAnswer}`;
+      }
+
+      document.getElementById("math-score").textContent = mathScore;
+      document.getElementById("math-streak").textContent = mathStreak;
+
+      setTimeout(() => {
+        card.classList.remove("flash-correct", "flash-wrong", "animate-shake");
+        inp.value = "";
+        fb.textContent = "";
+        mathAccepting = true;
+        if (mathTimeLeft > 0) generateMathProblem();
+      }, isCorrect ? 260 : 850);
+    }
+
+    function finishMathDrill() {
+      stopMathTimer();
+      const acc = mathAttempts ? Math.round((mathScore / mathAttempts) * 100) : 0;
+      const avg = mathAttempts ? (mathConfig.duration / mathAttempts).toFixed(1) : "0.0";
+      document.getElementById("sum-score").textContent = mathScore;
+      document.getElementById("sum-accuracy").textContent = `${acc}%`;
+      document.getElementById("sum-avg").textContent = `${avg}s`;
+      document.getElementById("sum-streak").textContent = mathBestStreak;
+
+      const prevBest = Number(localStorage.getItem(STORAGE_KEY_BEST_MATH) || "0");
+      if (mathScore > prevBest) {
+        localStorage.setItem(STORAGE_KEY_BEST_MATH, String(mathScore));
+      }
+      showView("view-math-summary");
+    }
+
+    /* Keyboard support for desktop/iPad keyboards */
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("view-math-play").classList.contains("hidden")) {
+        if ((e.key >= "0" && e.key <= "9") || e.key === ".") numpadPress(e.key);
+        else if (e.key === "Backspace") numpadBack();
+        else if (e.key === "Enter") submitMathAnswer();
+      } else if (!document.getElementById("view-study").classList.contains("hidden")) {
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+        else if (e.key === "ArrowRight") nextCard();
+        else if (e.key === "ArrowLeft") prevCard();
+      }
+    });
+
+    /* =====================================================================
+       6. DATA MANAGEMENT MODAL (JSON VIEW / EDIT / IMPORT / EXPORT)
+       ===================================================================== */
+    function openDataModal() {
+      document.getElementById("json-editor").value = JSON.stringify(appData, null, 2);
+      document.getElementById("json-status").textContent = "";
+      document.getElementById("data-modal").classList.remove("hidden");
+    }
+
+    function closeDataModal() {
+      document.getElementById("data-modal").classList.add("hidden");
+    }
+
+    function setJsonStatus(msg, isError = false) {
+      const el = document.getElementById("json-status");
+      el.textContent = msg;
+      el.className = `text-xs font-semibold mt-2 min-h-[1rem] ${isError ? "text-rose-500" : "text-emerald-600"}`;
+    }
+
+    function saveJsonFromEditor() {
+      try {
+        const parsed = JSON.parse(document.getElementById("json-editor").value);
+        if (!parsed.emt || !parsed.memorization) {
+          throw new Error("JSON must contain 'emt' and 'memorization' arrays.");
+        }
+        appData = parsed;
+        saveData();
+        setJsonStatus("Saved successfully to device storage!");
+      } catch (err) {
+        setJsonStatus("Invalid JSON: " + err.message, true);
+      }
+    }
+
+    function exportJsonFile() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cards.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setJsonStatus("Exported cards.json");
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          appData = parsed;
+          document.getElementById("json-editor").value = JSON.stringify(appData, null, 2);
+          saveData();
+          setJsonStatus("Imported & saved cards.json!");
+        } catch (err) {
+          setJsonStatus("Import failed: " + err.message, true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefaultData() {
+      appData = structuredClone(defaultData);
+      document.getElementById("json-editor").value = JSON.stringify(appData, null, 2);
+      saveData();
+      setJsonStatus("Reset to built-in default study decks.");
+    }
+
+    /* Boot */
+    initTheme();
+    initMathSelectors();
+    updateHomeStats();
+  </script>
+</body>
+</html>
