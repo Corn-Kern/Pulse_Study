@@ -15,7 +15,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+ <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -1016,7 +1018,10 @@
       saveData();
       setJsonStatus("Reset to built-in default study decks.");
     }
-
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js")
+    .catch(err => console.warn("Offline setup failed:", err));
+}
     /* Boot */
     initTheme();
     initMathSelectors();
