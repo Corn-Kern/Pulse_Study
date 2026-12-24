@@ -180,6 +180,22 @@
           </div>
         </button>
 
+        <!-- Word of the Day Card -->
+        <button onclick="window.WordOfDay?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v14m0-14C10 4.5 7 4.5 4 5.5v14c3-1 6-1 8 .5 2-1.5 5-1.5 8-.5v-14c-3-1-6-1-8 .5z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-lg">Word of the Day</h2>
+              <span id="stat-word-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"></span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">SAT, ACT & GRE vocabulary</p>
+          </div>
+        </button>
+
         <!-- Brain Check Card -->
         <button onclick="window.BrainCheck?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
           <div class="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
@@ -222,6 +238,38 @@
           Manage / Update Study Data (JSON)
         </button>
       </div>
+    </section>
+
+    <!-- WORD OF THE DAY -->
+    <section id="view-word" class="hidden space-y-4">
+      <button onclick="goHome()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Home
+      </button>
+      <h2 class="text-2xl font-extrabold tracking-tight">Word of the Day</h2>
+
+      <div class="perspective h-[420px] cursor-pointer" onclick="window.WordOfDay.flip()">
+        <div id="wotd-inner" class="card-inner">
+          <div id="wotd-front" class="card-face bg-white dark:bg-iosCardDark rounded-3xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 text-center">
+            <p id="wotd-word" class="text-3xl font-extrabold"></p>
+            <p id="wotd-date" class="mt-3 text-sm text-slate-500 dark:text-slate-400"></p>
+            <button class="mt-6 text-xs font-medium text-slate-400">Tap card to flip</button>
+          </div>
+          <div id="wotd-back" class="card-face card-back gap-3 bg-slate-900 dark:bg-iosSubDark text-white rounded-3xl p-5 shadow-md border border-slate-700">
+            <p id="wotd-back-word" class="text-2xl font-extrabold"></p>
+            <div id="wotd-fields" class="w-full space-y-2"></div>
+            <button class="text-xs font-medium text-slate-400">Tap card to flip back</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="wotd-older" onclick="window.WordOfDay.older()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition disabled:opacity-40">← Older</button>
+        <button id="wotd-newer" onclick="window.WordOfDay.newer()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition disabled:opacity-40">Newer →</button>
+      </div>
+
+      <h3 class="font-bold text-lg pt-2">All words so far</h3>
+      <div id="wotd-history" class="space-y-2"></div>
     </section>
 
     <!-- 2. SECTION / CHAPTER FILTER VIEW -->
@@ -492,6 +540,7 @@
 
   <script src="brain-check.js"></script>
   <script src="brain-training.js"></script>
+  <script src="wordofday.js"></script>
   <script>
     /* =====================================================================
        1. DEFAULT JSON STUDY DATA (Matches import/export cards.json format)
@@ -610,7 +659,7 @@
     }
 
     function showView(id) {
-      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train"]
+      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train", "view-word"]
         .forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       window.scrollTo(0, 0);
@@ -635,6 +684,7 @@
       document.getElementById("stat-math-best").textContent = `Best: ${best}`;
       window.BrainCheck?.refreshPill();
       window.BrainTraining?.refreshPill();
+      window.WordOfDay?.refreshPill();
     }
 
     /* =====================================================================
