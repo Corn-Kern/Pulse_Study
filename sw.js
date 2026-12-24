@@ -1,6 +1,6 @@
 // Change VERSION to force a clean re-download
-const VERSION = 'pulsestudy-v2';
-const LOCAL = ['./', './index.html', './brain-check.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'pulsestudy-v3';
+const LOCAL = ['./', './index.html', './brain-check.js', './brain-training.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const REMOTE = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
