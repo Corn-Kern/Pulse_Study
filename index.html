@@ -195,6 +195,22 @@
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Track your thinking over time</p>
           </div>
         </button>
+
+        <!-- Brain Training Card -->
+        <button onclick="window.BrainTraining?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-lg">Brain Training</h2>
+              <span id="stat-train-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-300">Start</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Quick Glance & Memory Palace</p>
+          </div>
+        </button>
       </div>
 
       <!-- Manage / Update Data Button -->
@@ -423,6 +439,9 @@
     <!-- 7. BRAIN CHECK (drawn by brain-check.js) -->
     <section id="view-brain" class="hidden"></section>
 
+    <!-- 8. BRAIN TRAINING (drawn by brain-training.js) -->
+    <section id="view-train" class="hidden"></section>
+
   </main>
 
   <!-- DATA MANAGEMENT MODAL -->
@@ -472,6 +491,7 @@
   </style>
 
   <script src="brain-check.js"></script>
+  <script src="brain-training.js"></script>
   <script>
     /* =====================================================================
        1. DEFAULT JSON STUDY DATA (Matches import/export cards.json format)
@@ -590,7 +610,7 @@
     }
 
     function showView(id) {
-      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain"]
+      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train"]
         .forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       window.scrollTo(0, 0);
@@ -599,6 +619,7 @@
     function goHome() {
       stopMathTimer();
       window.BrainCheck?.stop();
+      window.BrainTraining?.stop();
       updateHomeStats();
       showView("view-home");
     }
@@ -613,6 +634,7 @@
       const best = localStorage.getItem(STORAGE_KEY_BEST_MATH) || "0";
       document.getElementById("stat-math-best").textContent = `Best: ${best}`;
       window.BrainCheck?.refreshPill();
+      window.BrainTraining?.refreshPill();
     }
 
     /* =====================================================================
