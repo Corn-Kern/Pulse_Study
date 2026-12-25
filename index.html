@@ -196,6 +196,22 @@
           </div>
         </button>
 
+        <!-- Countries of the World Card -->
+        <button onclick="window.Countries?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-lg leading-tight">Countries of the World</h2>
+              <span id="stat-countries-pill" class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300">0 known</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">World Map & Country of the Day</p>
+          </div>
+        </button>
+
         <!-- Brain Check Card -->
         <button onclick="window.BrainCheck?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
           <div class="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
@@ -490,6 +506,9 @@
     <!-- 8. BRAIN TRAINING (drawn by brain-training.js) -->
     <section id="view-train" class="hidden"></section>
 
+    <!-- 9. COUNTRIES OF THE WORLD (drawn by countries.js) -->
+    <section id="view-countries" class="hidden"></section>
+
   </main>
 
   <!-- DATA MANAGEMENT MODAL -->
@@ -541,6 +560,7 @@
   <script src="brain-check.js"></script>
   <script src="brain-training.js"></script>
   <script src="wordofday.js"></script>
+  <script src="countries.js"></script>
   <script>
     /* =====================================================================
        1. DEFAULT JSON STUDY DATA (Matches import/export cards.json format)
@@ -659,7 +679,7 @@
     }
 
     function showView(id) {
-      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train", "view-word"]
+      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train", "view-word", "view-countries"]
         .forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       window.scrollTo(0, 0);
@@ -669,6 +689,7 @@
       stopMathTimer();
       window.BrainCheck?.stop();
       window.BrainTraining?.stop();
+      window.Countries?.stop();
       updateHomeStats();
       showView("view-home");
     }
@@ -685,6 +706,7 @@
       window.BrainCheck?.refreshPill();
       window.BrainTraining?.refreshPill();
       window.WordOfDay?.refreshPill();
+      window.Countries?.refreshPill();
     }
 
     /* =====================================================================
