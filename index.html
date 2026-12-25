@@ -196,6 +196,22 @@
           </div>
         </button>
 
+        <!-- Daily Idioms Card -->
+        <button onclick="window.DailyIdioms?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-lg">Daily Idioms</h2>
+              <span id="stat-idiom-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300"></span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Meanings, origins & sources</p>
+          </div>
+        </button>
+
         <!-- Countries of the World Card -->
         <button onclick="window.Countries?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
           <div class="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
@@ -286,6 +302,50 @@
 
       <h3 class="font-bold text-lg pt-2">All words so far</h3>
       <div id="wotd-history" class="space-y-2"></div>
+    </section>
+
+    <!-- DAILY IDIOMS -->
+    <section id="view-idiom" class="hidden space-y-4">
+      <button onclick="goHome()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Home
+      </button>
+      <h2 class="text-2xl font-extrabold tracking-tight">Daily Idioms</h2>
+
+      <div class="bg-white dark:bg-iosCardDark rounded-3xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 space-y-4" style="-webkit-user-select:text;user-select:text">
+        <div class="text-center">
+          <p id="idiom-phrase" class="text-2xl font-extrabold"></p>
+          <p id="idiom-date" class="mt-1 text-sm text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Meaning</h3>
+          <p id="idiom-meaning" class="mt-1 leading-relaxed"></p>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Earliest record</h3>
+          <p id="idiom-period" class="mt-1 leading-relaxed"></p>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Origin</h3>
+          <p id="idiom-origin" class="mt-1 leading-relaxed"></p>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">How sure are we?</h3>
+          <p id="idiom-certainty" class="mt-1 leading-relaxed"></p>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Check the sources</h3>
+          <div id="idiom-sources"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="idiom-older" onclick="window.DailyIdioms.older()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition disabled:opacity-40">← Older</button>
+        <button id="idiom-newer" onclick="window.DailyIdioms.newer()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition disabled:opacity-40">Newer →</button>
+      </div>
+
+      <h3 class="font-bold text-lg pt-2">All idioms so far</h3>
+      <div id="idiom-history" class="space-y-2"></div>
     </section>
 
     <!-- 2. SECTION / CHAPTER FILTER VIEW -->
@@ -561,6 +621,7 @@
   <script src="brain-training.js"></script>
   <script src="wordofday.js"></script>
   <script src="countries.js"></script>
+  <script src="idioms.js"></script>
   <script>
     /* =====================================================================
        1. DEFAULT JSON STUDY DATA (Matches import/export cards.json format)
@@ -679,7 +740,7 @@
     }
 
     function showView(id) {
-      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train", "view-word", "view-countries"]
+      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train", "view-word", "view-countries", "view-idiom"]
         .forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       window.scrollTo(0, 0);
@@ -707,6 +768,7 @@
       window.BrainTraining?.refreshPill();
       window.WordOfDay?.refreshPill();
       window.Countries?.refreshPill();
+      window.DailyIdioms?.refreshPill();
     }
 
     /* =====================================================================
