@@ -79,9 +79,20 @@
     .diagram [data-reveal] rect { fill: #64748b; stroke: none; }
     .diagram [data-reveal].revealed rect { fill: #1e293b; }
     .diagram [data-reveal].revealed text { opacity: 1; }
-    span[data-reveal] { background: #64748b; color: transparent; border-radius: 0.375rem; padding: 0.1rem 0.4rem; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-    span[data-reveal].revealed { background: transparent; color: inherit; }
-    #flashcard-inner:not(.is-flipped) [data-reveal] { pointer-events: none; }
+    div[data-reveal], span[data-reveal] { background: #64748b; color: transparent; border-radius: 0.375rem; padding: 0.1rem 0.4rem; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    div[data-reveal].revealed, span[data-reveal].revealed { background: transparent; color: inherit; }
+    div[data-reveal] { white-space: pre-line; }
+    .reveal-all { margin: 0 0 1rem; padding: 0.5rem 1rem; border-radius: 9999px; background: #2563eb; color: #fff; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+    .reveal-all.hidden { display: none; }
+    /* The side facing away never takes taps */
+    #flashcard-inner:not(.is-flipped) .card-back :is([data-reveal], [data-reveal-all]),
+    #flashcard-inner.is-flipped .card-face:not(.card-back) :is([data-reveal], [data-reveal-all]) { pointer-events: none; }
+    .vitals { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+    .vitals th, .vitals td { border: 1px solid #475569; padding: 0.5rem; vertical-align: top; }
+    .vitals th { width: 36%; color: #93c5fd; font-size: 0.75rem; }
+    .vitals.milestones th { width: 26%; }
+    .milestones thead th { text-transform: uppercase; }
+    .milestones td div + div { margin-top: 0.4rem; }
 
     /* Tactile Animations */
     @keyframes shake {
@@ -296,7 +307,7 @@
       </button>
       <h2 class="text-2xl font-extrabold tracking-tight">Word of the Day</h2>
 
-      <div class="perspective h-[420px] cursor-pointer" onclick="window.WordOfDay.flip()">
+      <div class="perspective h-[480px] cursor-pointer" onclick="window.WordOfDay.flip()">
         <div id="wotd-inner" class="card-inner">
           <div id="wotd-front" class="card-face bg-white dark:bg-iosCardDark rounded-3xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 text-center">
             <p id="wotd-word" class="text-3xl font-extrabold"></p>
@@ -421,13 +432,16 @@
           <!-- Front -->
           <div class="card-face bg-white dark:bg-iosCardDark rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 dark:border-slate-800 text-center">
             <span id="card-front-badge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mb-5">Section</span>
+            <button type="button" data-reveal-all class="reveal-all hidden">Reveal all redacted</button>
             <span id="card-front-type" class="hidden mb-3 text-sm font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400"></span>
             <p id="card-front-text" class="text-xl sm:text-2xl font-bold leading-snug"></p>
+            <div id="card-front-extra" class="hidden mt-3 text-lg font-semibold"></div>
             <span class="mt-6 text-xs font-medium text-slate-400">Tap card to flip</span>
           </div>
           <!-- Back -->
           <div class="card-face card-back bg-slate-900 dark:bg-iosSubDark text-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-700 text-center">
             <span id="card-back-badge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 text-blue-300 mb-5">Answer</span>
+            <button type="button" data-reveal-all class="reveal-all hidden">Reveal all redacted</button>
             <p id="card-back-text" class="text-base sm:text-lg font-medium leading-relaxed whitespace-pre-line"></p>
             <div id="card-back-extra" class="hidden w-full flex flex-col items-center gap-4"></div>
           </div>
@@ -694,7 +708,45 @@
       { id: "ch5-positions", q: "Anatomical Positions", a: "", diagram: "positions" }
     ];
 
+    // Vital signs by age, shown in Chapter 8 and in Memorization
+    const VITAL_CARDS = [
+      { id: "vital-infancy", q: "Infancy", a: "", diagram: "vitals", age: "0-1 yr",
+        vitals: [["Heart rate", "100-170 for newborn\n90-160 for infant up to 1 year"], ["Respiratory volume", "7-8 mL/kg at birth, increasing to 10-15 mL/kg at 1 year"], ["Respiratory rate", "30-60/minute (0-6 months)\n24-30 (6-12 months)"], ["Systolic blood pressure", "50-70 mmHg for newborn\nAbout 90 mmHg up to 1 year"]] },
+      { id: "vital-toddler", q: "Toddler Phase", a: "", diagram: "vitals", age: "12-36 months",
+        vitals: [["Heart rate", "80-140/minute"], ["Respiratory rate", "24-40/minute"], ["Systolic blood pressure", "For ages 1 to 10 years:\nMean systolic pressure is 90 + (age in years times 2), so mean systolic pressure for 2-year-olds is 94. This is an average, and individual blood pressures vary."]] },
+      { id: "vital-preschool", q: "Preschool Age", a: "", diagram: "vitals", age: "3-5 yrs",
+        vitals: [["Heart rate", "70-120/minute"], ["Respiratory rate", "22-34/minute"], ["Systolic blood pressure", "For ages 1 to 10 years:\nMean systolic pressure is 90 + (age in years times 2), so mean systolic pressure for 2-year-olds is 94. This is an average, and individual blood pressures vary."]] },
+      { id: "vital-school", q: "School Age", a: "", diagram: "vitals", age: "6-12 yrs",
+        vitals: [["Heart rate", "65-120/minute"], ["Respiratory rate", "18-30/minute"], ["Systolic blood pressure", "For ages 1 to 10 years:\nMean systolic pressure is 90 + (age in years times 2), so mean systolic pressure for 2-year-olds is 94. This is an average, and individual blood pressures vary."]] },
+      { id: "vital-adolescent", q: "Adolescent", a: "", diagram: "vitals", age: "13-18 yrs",
+        vitals: [["Heart rate", "60-100/minute"], ["Respiratory rate", "12-20/minute"], ["Systolic blood pressure", "About 107-117"]] },
+      { id: "vital-adult", q: "Adult", a: "", diagram: "vitals", age: "19 and beyond",
+        vitals: [["Heart rate", "60-100/minute"], ["Respiratory rate", "12-20/minute"], ["Systolic blood pressure", "Less than 120"]] }
+    ];
+
+    // Infant and child milestones, shown in Chapter 8
+    const MILESTONE_CARD = { id: "ch8-development", q: "Development Changes", a: "", diagram: "milestones", rows: [
+      ["2 months", ["Tracks objects with eyes", "Recognizes familiar faces"]],
+      ["3 months", ["Moves objects to mouth with hands", "Distinct facial expressions (smile, frown)"]],
+      ["4 months", ["Drools without swallowing", "Begins to reach out to people"]],
+      ["5 months", ["Sleeps through the night without waking for feeding", "Discriminates between family and strangers"]],
+      ["5-7 months", ["Begins to cut teeth"]],
+      ["6 months", ["Sits upright in high chair", "Begins making one-syllable sounds"]],
+      ["7 months", ["Exhibits fear of strangers", "Moods shift quickly (crying to laughing to crying)"]],
+      ["8 months", ["Begins responding to word no", "Can sit alone", "Can play peek-a-boo"]],
+      ["9 months", ["Responds to adult anger", "Pulls self up to standing position", "Explores objects by mouthing, sucking, chewing, and biting"]],
+      ["10 months", ["Pays attention to own name", "Crawls well"]],
+      ["11 months", ["Attempts to walk without assistance", "Begins to show frustration about restrictions"]],
+      ["12 months", ["Walks with help", "Knows own name"]],
+      ["12 months", ["Begins to grasp that words \"mean\" something", "Is babbling and saying individual words"]],
+      ["18-24 months", ["Begins to understand cause and effect", "Begins to speak in phrases and sentences", "Develops separation anxiety, shown by clinging and crying when a parent leaves"]],
+      ["24-36 months", ["Begins developing \"magical thinking\" and engages in play-acting, such as playing house"]],
+      ["3-4 years", ["Masters the basics of language that will continue to be refined throughout childhood"]]
+    ] };
+
     const defaultData = {
+      milestonesAdded: true,
+      vitalsAdded: true,
       termsAdded: true,
       diagramsAdded: true,
       emt: [
@@ -710,7 +762,7 @@
         { unit: "Section 1: Foundations", section: "5: Medical Terminology", cards: [...DIAGRAM_CARDS, ...MEDICAL_TERMS] },
         { unit: "Section 1: Foundations", section: "6: Anatomy and Physiology", cards: [] },
         { unit: "Section 1: Foundations", section: "7: Principles of Pathophysiology", cards: [] },
-        { unit: "Section 1: Foundations", section: "8: Life Span Development", cards: [] },
+        { unit: "Section 1: Foundations", section: "8: Life Span Development", cards: [...VITAL_CARDS, MILESTONE_CARD] },
         { unit: "Section 2: Airway Management, Respiration, and Artificial Ventilation", section: "9: Airway Management", cards: [
           { id: "emt-2-1", q: "When do you use a Head-Tilt, Chin-Lift vs. Jaw-Thrust maneuver?", a: "Head-Tilt/Chin-Lift: Non-trauma patients.\nJaw-Thrust: Suspected cervical spine / head / neck trauma." },
           { id: "emt-2-2", q: "How do you properly size an OPA (Oropharyngeal Airway)?", a: "Measure from the corner of the patient's mouth to the earlobe (or angle of the jaw). Contraindicated if the patient has a gag reflex." }
@@ -762,11 +814,7 @@
       memorization: [
         {
           section: "Vital Signs & Normal Ranges",
-          cards: [
-            { id: "mem-1-1", q: "Normal Adult Vital Signs (HR, RR, BP, SpO₂)", a: "HR: 60–100 bpm\nRR: 12–20 breaths/min\nBP: ~120/80 mmHg\nSpO₂: 94–99%" },
-            { id: "mem-1-2", q: "Normal Pediatric (Child 1–8 yrs) HR & RR", a: "HR: 70–120 bpm (up to 140 in younger kids)\nRR: 15–30 breaths/min" },
-            { id: "mem-1-3", q: "Normal Infant (0–12 mos) HR & RR", a: "HR: 100–160 bpm\nRR: 25–50 breaths/min" }
-          ]
+          cards: [...VITAL_CARDS]
         },
         {
           section: "Mnemonics (SAMPLE, OPQRST, DCAP-BTLS)",
@@ -848,6 +896,29 @@
       return data;
     }
 
+    // Replaces the old cards in Chapter 8 and the vital signs deck with the age-group cards.
+    function upgradeVitals(data) {
+      if (!data || data.vitalsAdded) return data;
+      const chapter = (data.emt || []).find(s => /^8:/.test(s.section));
+      data.memorization = data.memorization || [];
+      let deck = data.memorization.find(s => s.section === "Vital Signs & Normal Ranges");
+      if (!deck) data.memorization.unshift(deck = { section: "Vital Signs & Normal Ranges" });
+      if (chapter) chapter.cards = [...VITAL_CARDS];
+      deck.cards = [...VITAL_CARDS];
+      data.vitalsAdded = true;
+      return data;
+    }
+
+    function upgradeMilestones(data) {
+      if (!data || data.milestonesAdded) return data;
+      const chapter = (data.emt || []).find(s => /^8:/.test(s.section));
+      if (chapter) {
+        if (!(chapter.cards || []).some(c => c.id === MILESTONE_CARD.id)) chapter.cards = [...(chapter.cards || []), MILESTONE_CARD];
+        data.milestonesAdded = true;
+      }
+      return data;
+    }
+
     let appData = loadData();
     let masteredIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_MASTERED) || "[]"));
     let currentCategory = "emt";
@@ -858,7 +929,7 @@
     function loadData() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY_DATA);
-        return saved ? upgradeDiagrams(upgradeTerms(upgradeEmt(JSON.parse(saved)))) : structuredClone(defaultData);
+        return saved ? upgradeMilestones(upgradeVitals(upgradeDiagrams(upgradeTerms(upgradeEmt(JSON.parse(saved)))))) : structuredClone(defaultData);
       } catch {
         return structuredClone(defaultData);
       }
@@ -1027,10 +1098,14 @@
       document.getElementById("card-back-text").textContent = card.a;
       const typeEl = document.getElementById("card-front-type");
       const extra = document.getElementById("card-back-extra");
-      extra.innerHTML = card.diagram ? window.Diagrams?.html(card.diagram) || "" : "";
+      extra.innerHTML = card.diagram ? window.Diagrams?.html(card) || "" : "";
       extra.classList.toggle("hidden", !card.diagram);
       document.getElementById("card-back-text").classList.toggle("hidden", !!card.diagram);
-      inner.classList.toggle("has-diagram", !!card.diagram);
+      inner.classList.toggle("has-diagram", !!card.diagram && card.diagram !== "vitals");
+      const front = document.getElementById("card-front-extra");
+      front.innerHTML = window.Diagrams?.front(card) || "";
+      front.classList.toggle("hidden", !front.innerHTML);
+      window.Diagrams?.refresh();
       window.scrollTo(0, 0);
       typeEl.textContent = card.type || "";
       typeEl.classList.toggle("hidden", !card.type);
@@ -1353,7 +1428,7 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          appData = upgradeDiagrams(upgradeTerms(upgradeEmt(parsed)));
+          appData = upgradeMilestones(upgradeVitals(upgradeDiagrams(upgradeTerms(upgradeEmt(parsed)))));
           document.getElementById("json-editor").value = JSON.stringify(appData, null, 2);
           saveData();
           setJsonStatus("Imported & saved cards.json!");

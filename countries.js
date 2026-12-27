@@ -366,6 +366,7 @@
     draw(`${back(ALL, "menu")}<h2>Country of the Day</h2>
       <div class="panel day"><span class="flag" role="img" aria-label="Flag of ${esc(c.n)}">${flag(k)}</span><div><p class="big">${esc(c.n)}</p><p class="sub">${c.r} · ${dateOf(i)}</p></div></div>
       <div class="map short" id="cw-map"></div>
+      <button class="go" data-a="all">Reveal all redacted</button>
       <div class="facts">${fields.map(([label], n) => `<button class="fact" data-a="show" data-v="${n}"><span class="fine">${label}</span><span class="sub">Tap to reveal</span></button>`).join("")}</div>
       <div class="two"><button class="go alt" data-a="older" ${i ? "" : "disabled"}>← Older</button><button class="go alt" data-a="newer" ${i < today ? "" : "disabled"}>Newer →</button></div>
       <h3>All countries so far</h3>
@@ -376,6 +377,7 @@
     map.hot([k]);
     act(root(), {
       menu, older: () => showDay(i - 1), newer: () => showDay(i + 1), day: d => showDay(Number(d)),
+      all: (v, el) => { root().querySelectorAll(".fact").forEach(f => f.click()); el.style.visibility = "hidden"; },
       show: (n, el) => { el.lastChild.textContent = fields[n][1]; el.lastChild.className = "told"; }
     });
   }
