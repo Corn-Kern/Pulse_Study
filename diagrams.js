@@ -45,11 +45,11 @@
     ${dot(160, 196)} ${line("M160 196H106")} ${tag(4, 185, 102, "Midaxillary")}`);
 
   const planes = () => svg(390, `
-    <path d="M70 72L232 88V292L70 310Z" fill="#a855f7" fill-opacity=".22" stroke="#a855f7"/>
+    <rect x="58" y="82" width="204" height="204" fill="#a855f7" fill-opacity=".22" stroke="#a855f7"/>
     ${person}
     <path d="M136 84L192 52V308L136 342Z" fill="#3b82f6" fill-opacity=".28" stroke="#3b82f6"/>
     <path d="M38 224L104 190H282L216 224Z" fill="#22c55e" fill-opacity=".28" stroke="#22c55e"/>
-    ${line("M80 36V73")} ${tag(2, 14, 150, "Frontal (coronal) plane")}
+    ${line("M80 36V82")} ${tag(2, 14, 150, "Frontal (coronal) plane")}
     ${line("M192 52L214 34")} ${tag(166, 12, 152, "Sagittal (median) plane")}
     ${line("M250 207V364")} ${tag(100, 364, 210, "Transverse (horizontal) plane")}`);
 
@@ -84,21 +84,45 @@
     ["Lateral recumbent", "Laying on the side. Remember for pregnant women position on the left (Left Alive)"]
   ].map(([term, def]) => `<p class="leading-relaxed"><strong>${term}:</strong> ${chip(def)}</p>`).join("") + `</div>`;
 
-  const kinds = { directional, planes, quadrants, positions };
+  const vitals = card => `<p class="text-lg font-bold">${esc(card.q)}</p>
+    <table class="vitals"><tbody>${(card.vitals || []).map(([label, value]) =>
+      `<tr><th scope="row">${esc(label)}</th><td><div data-reveal role="button" tabindex="0" aria-label="Hidden ${esc(label)}">${esc(value)}</div></td></tr>`).join("")}</tbody></table>`;
 
-  // Reveal on the back of the card only; a tap anywhere else still flips it
+  const milestones = card => `<p class="text-lg font-bold">${esc(card.q)}</p>
+    <table class="vitals milestones"><thead><tr><th scope="col">Age</th><th scope="col">Characteristics</th></tr></thead><tbody>${(card.rows || []).map(([age, list]) =>
+      `<tr><th scope="row">${esc(age)}</th><td>${list.map(item =>
+        `<div data-reveal role="button" tabindex="0" aria-label="Hidden characteristic">${esc(item)}</div>`).join("")}</td></tr>`).join("")}</tbody></table>`;
+
+  const kinds = { directional, planes, quadrants, positions, vitals, milestones };
+
+  const inner = document.getElementById("flashcard-inner");
+  const faces = () => inner.querySelectorAll(".card-face");
+  const show = item => { item.classList.add("revealed"); item.removeAttribute("aria-label"); };
+
+  // Any card side with two or more hidden answers gets a "Reveal all redacted" button
+  const refresh = () => faces().forEach(face => {
+    const button = face.querySelector("[data-reveal-all]");
+    button.classList.toggle("hidden", face.querySelectorAll("[data-reveal]").length < 2);
+    button.style.visibility = face.querySelector("[data-reveal]:not(.revealed)") ? "" : "hidden";
+  });
+
+  // Only the side facing you responds; a tap anywhere else still flips the card
   const reveal = e => {
-    const item = e.target.closest?.("[data-reveal]");
-    if (!item || !document.getElementById("flashcard-inner").classList.contains("is-flipped")) return false;
-    item.classList.add("revealed");
-    item.removeAttribute("aria-label");
+    const target = e.target.closest?.("[data-reveal], [data-reveal-all]");
+    const face = target?.closest(".card-face");
+    if (!face || face.classList.contains("card-back") !== inner.classList.contains("is-flipped")) return;
     e.preventDefault();
     e.stopPropagation();
-    return true;
+    if (target.hasAttribute("data-reveal-all")) face.querySelectorAll("[data-reveal]").forEach(show);
+    else show(target);
+    refresh();
   };
-  const back = document.getElementById("card-back-extra");
-  back.addEventListener("click", reveal);
-  back.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") reveal(e); });
+  inner.addEventListener("click", reveal);
+  inner.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") reveal(e); });
 
-  window.Diagrams = { html: kind => kinds[kind]?.() || "" };
+  window.Diagrams = {
+    html: card => kinds[card.diagram]?.(card) || "",
+    front: card => card.age ? chip(card.age) : "",
+    refresh
+  };
 })();

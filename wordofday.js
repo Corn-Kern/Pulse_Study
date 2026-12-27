@@ -237,6 +237,16 @@ zenith|noun|ZEE-nith|The highest point.
       };
       return b;
     }));
+    const all = document.createElement("button");
+    all.className = "rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white active:scale-95 transition";
+    all.textContent = "Reveal all redacted";
+    all.onclick = e => {
+      e.stopPropagation();
+      el("wotd-fields").querySelectorAll("button").forEach(b => { if (b !== all) b.click(); });
+      all.style.visibility = "hidden";
+    };
+    el("wotd-fields").append(all);
+    all.className += " block mx-auto";
 
     el("wotd-older").disabled = index === 0;
     el("wotd-newer").disabled = index === todayIndex();
