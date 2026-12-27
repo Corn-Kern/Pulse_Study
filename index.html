@@ -363,7 +363,7 @@
 
       <div>
         <h2 id="filter-title" class="text-2xl font-extrabold tracking-tight">EMT Study</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Pick a section or study everything shuffled.</p>
+        <p id="filter-subtitle" class="text-sm text-slate-500 dark:text-slate-400">Pick a section or study everything shuffled.</p>
       </div>
 
       <!-- Study All Button -->
@@ -628,37 +628,66 @@
        ===================================================================== */
     const defaultData = {
       emt: [
-        {
-          section: "Chapter 1: EMS Systems",
-          cards: [
-            { id: "emt-1-1", q: "What are the 4 levels of EMS licensure?", a: "1. EMR (Emergency Medical Responder)\n2. EMT (Emergency Medical Technician)\n3. AEMT (Advanced EMT)\n4. Paramedic" },
-            { id: "emt-1-2", q: "What is the difference between Online and Offline medical direction?", a: "Online: Direct radio/phone orders from a physician.\nOffline: Standing orders & written protocols established prior to calls." },
-            { id: "emt-1-3", q: "What does HIPAA protect?", a: "Protected Health Information (PHI). You may only share patient info with providers directly involved in their care or as required by law." }
-          ]
-        },
-        {
-          section: "Airway Management",
-          cards: [
-            { id: "emt-2-1", q: "When do you use a Head-Tilt, Chin-Lift vs. Jaw-Thrust maneuver?", a: "Head-Tilt/Chin-Lift: Non-trauma patients.\nJaw-Thrust: Suspected cervical spine / head / neck trauma." },
-            { id: "emt-2-2", q: "How do you properly size an OPA (Oropharyngeal Airway)?", a: "Measure from the corner of the patient's mouth to the earlobe (or angle of the jaw). Contraindicated if the patient has a gag reflex." },
-            { id: "emt-2-3", q: "What is the oxygen flow rate and delivery % for a Non-Rebreather (NRB) mask?", a: "10–15 L/min delivering roughly 80–95% FiO₂. Always pre-inflate the reservoir bag before applying." }
-          ]
-        },
-        {
-          section: "Cardiology & CPR",
-          cards: [
-            { id: "emt-3-1", q: "Adult CPR compression rate, depth, and ratio (1-rescuer)?", a: "Rate: 100–120/min\nDepth: 2–2.4 inches (5–6 cm)\nRatio: 30 compressions : 2 breaths\nAllow full chest recoil." },
-            { id: "emt-3-2", q: "What are the two shockable cardiac arrest rhythms?", a: "1. Ventricular Fibrillation (V-Fib)\n2. Pulseless Ventricular Tachycardia (pVT)" },
-            { id: "emt-3-3", q: "Contraindications for administering Nitroglycerin?", a: "Systolic BP < 100 mmHg, use of PDE-5 inhibitors (sildenafil/tadalafil) within 24–48 hrs, or suspected right ventricular MI / head injury." }
-          ]
-        },
-        {
-          section: "Trauma & Bleeding Control",
-          cards: [
-            { id: "emt-4-1", q: "What is the step-by-step control for severe external extremity bleeding?", a: "1. Direct pressure\n2. Apply tourniquet (2–3 inches proximal to wound, not over a joint) if life-threatening or uncontrolled\n3. Pack junctional wounds with hemostatic gauze." },
-            { id: "emt-4-2", q: "What are the classic signs of Beck's Triad (Cardiac Tamponade)?", a: "1. Hypotension (narrowed pulse pressure)\n2. Jugular Venous Distension (JVD)\n3. Muffled / distant heart tones" }
-          ]
-        }
+        { unit: "Section 1: Foundations", section: "1: Introduction to Emergency Medical Services", cards: [
+          { id: "emt-1-1", q: "What are the 4 levels of EMS licensure?", a: "1. EMR (Emergency Medical Responder)\n2. EMT (Emergency Medical Technician)\n3. AEMT (Advanced EMT)\n4. Paramedic" },
+          { id: "emt-1-2", q: "What is the difference between Online and Offline medical direction?", a: "Online: Direct radio/phone orders from a physician.\nOffline: Standing orders & written protocols established prior to calls." }
+        ] },
+        { unit: "Section 1: Foundations", section: "2: Well-Being of the EMT", cards: [] },
+        { unit: "Section 1: Foundations", section: "3: Lifting and Moving Patients", cards: [] },
+        { unit: "Section 1: Foundations", section: "4: Medical, Legal, and Ethical Issues", cards: [
+          { id: "emt-1-3", q: "What does HIPAA protect?", a: "Protected Health Information (PHI). You may only share patient info with providers directly involved in their care or as required by law." }
+        ] },
+        { unit: "Section 1: Foundations", section: "5: Medical Terminology", cards: [] },
+        { unit: "Section 1: Foundations", section: "6: Anatomy and Physiology", cards: [] },
+        { unit: "Section 1: Foundations", section: "7: Principles of Pathophysiology", cards: [] },
+        { unit: "Section 1: Foundations", section: "8: Life Span Development", cards: [] },
+        { unit: "Section 2: Airway Management, Respiration, and Artificial Ventilation", section: "9: Airway Management", cards: [
+          { id: "emt-2-1", q: "When do you use a Head-Tilt, Chin-Lift vs. Jaw-Thrust maneuver?", a: "Head-Tilt/Chin-Lift: Non-trauma patients.\nJaw-Thrust: Suspected cervical spine / head / neck trauma." },
+          { id: "emt-2-2", q: "How do you properly size an OPA (Oropharyngeal Airway)?", a: "Measure from the corner of the patient's mouth to the earlobe (or angle of the jaw). Contraindicated if the patient has a gag reflex." }
+        ] },
+        { unit: "Section 2: Airway Management, Respiration, and Artificial Ventilation", section: "10: Respiration and Artificial Ventilation", cards: [
+          { id: "emt-2-3", q: "What is the oxygen flow rate and delivery % for a Non-Rebreather (NRB) mask?", a: "10–15 L/min delivering roughly 80–95% FiO₂. Always pre-inflate the reservoir bag before applying." }
+        ] },
+        { unit: "Section 3: Patient Assessments", section: "11: Scene Size-Up", cards: [] },
+        { unit: "Section 3: Patient Assessments", section: "12: Primary Assessment", cards: [] },
+        { unit: "Section 3: Patient Assessments", section: "13: Vital Signs and Monitoring Devices", cards: [] },
+        { unit: "Section 3: Patient Assessments", section: "14: Principles of Assessment", cards: [] },
+        { unit: "Section 3: Patient Assessments", section: "15: Secondary Assessment", cards: [] },
+        { unit: "Section 3: Patient Assessments", section: "16: Reassessment", cards: [] },
+        { unit: "Section 3: Patient Assessments", section: "17: Communication and Documentation", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "18: General Pharmacology", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "19: Respiratory Emergencies", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "20: Cardiac Emergencies", cards: [
+          { id: "emt-3-3", q: "Contraindications for administering Nitroglycerin?", a: "Systolic BP < 100 mmHg, use of PDE-5 inhibitors (sildenafil/tadalafil) within 24–48 hrs, or suspected right ventricular MI / head injury." }
+        ] },
+        { unit: "Section 4: Medical Emergencies", section: "21: Resuscitation", cards: [
+          { id: "emt-3-1", q: "Adult CPR compression rate, depth, and ratio (1-rescuer)?", a: "Rate: 100–120/min\nDepth: 2–2.4 inches (5–6 cm)\nRatio: 30 compressions : 2 breaths\nAllow full chest recoil." },
+          { id: "emt-3-2", q: "What are the two shockable cardiac arrest rhythms?", a: "1. Ventricular Fibrillation (V-Fib)\n2. Pulseless Ventricular Tachycardia (pVT)" }
+        ] },
+        { unit: "Section 4: Medical Emergencies", section: "22: Diabetic Emergencies and Altered Mental Status", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "23: Allergic Reaction", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "24: Infectious Diseases and Sepsis", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "25: Poisoning and Overdose Emergencies", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "26: Abdominal Emergencies", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "27: Behavioral and Psychiatric Emergencies and Suicide", cards: [] },
+        { unit: "Section 4: Medical Emergencies", section: "28: Hematologic and Renal Emergencies", cards: [] },
+        { unit: "Section 5: Trauma", section: "29: Bleeding and Shock", cards: [
+          { id: "emt-4-1", q: "What is the step-by-step control for severe external extremity bleeding?", a: "1. Direct pressure\n2. Apply tourniquet (2–3 inches proximal to wound, not over a joint) if life-threatening or uncontrolled\n3. Pack junctional wounds with hemostatic gauze." }
+        ] },
+        { unit: "Section 5: Trauma", section: "30: Soft-Tissue Trauma", cards: [] },
+        { unit: "Section 5: Trauma", section: "31: Chest and Abdominal Trauma", cards: [
+          { id: "emt-4-2", q: "What are the classic signs of Beck's Triad (Cardiac Tamponade)?", a: "1. Hypotension (narrowed pulse pressure)\n2. Jugular Venous Distension (JVD)\n3. Muffled / distant heart tones" }
+        ] },
+        { unit: "Section 5: Trauma", section: "32: Musculoskeletal Trauma", cards: [] },
+        { unit: "Section 5: Trauma", section: "33: Trauma to the Head, Neck, and Spine", cards: [] },
+        { unit: "Section 5: Trauma", section: "34: Multisystem Trauma", cards: [] },
+        { unit: "Section 5: Trauma", section: "35: Environmental Emergencies", cards: [] },
+        { unit: "Section 6: Special Populations", section: "36: Obstetric and Gynecologic Emergencies", cards: [] },
+        { unit: "Section 6: Special Populations", section: "37: Emergencies for Patients with Special Challenges", cards: [] },
+        { unit: "Section 7: Operations", section: "38: EMS Operations", cards: [] },
+        { unit: "Section 7: Operations", section: "39: Hazardous Materials, Multiple-Casualty Incidents, and Incident Management", cards: [] },
+        { unit: "Section 7: Operations", section: "40: Highway Safety and Vehicle Extrication", cards: [] },
+        { unit: "Section 7: Operations", section: "41: EMS Response to Terrorism", cards: [] }
       ],
       memorization: [
         {
@@ -696,6 +725,28 @@
     const STORAGE_KEY_BEST_MATH = "pulsestudy_best_math_v1";
     const STORAGE_KEY_THEME = "pulsestudy_theme_v1";
 
+    // Moves cards saved under the old EMT decks into the chapter outline. Nothing is deleted.
+    function upgradeEmt(data) {
+      if (!Array.isArray(data?.emt) || data.emt.some(s => s.unit)) return data;
+      const chapters = defaultData.emt.map(s => ({ ...s, cards: [] }));
+      const byId = {};
+      defaultData.emt.forEach((s, i) => s.cards.forEach(c => { byId[c.id] = i; }));
+      const byName = { "Chapter 1: EMS Systems": 0, "Airway Management": 8, "Cardiology & CPR": 19, "Trauma & Bleeding Control": 28 };
+      const others = [];
+      data.emt.forEach(deck => {
+        const num = /^(?:chapter\s*)?(\d+)\s*:/i.exec(deck.section || "");
+        const named = byName[deck.section] ?? (num && chapters[num[1] - 1] ? num[1] - 1 : undefined);
+        const left = [];
+        (deck.cards || []).forEach(card => {
+          const i = byId[card.id] ?? named;
+          if (i === undefined) left.push(card);
+          else chapters[i].cards.push(card);
+        });
+        if (left.length) others.push({ ...deck, unit: "My other decks", cards: left });
+      });
+      return { ...data, emt: [...chapters, ...others] };
+    }
+
     let appData = loadData();
     let masteredIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_MASTERED) || "[]"));
     let currentCategory = "emt";
@@ -706,7 +757,7 @@
     function loadData() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY_DATA);
-        return saved ? JSON.parse(saved) : structuredClone(defaultData);
+        return saved ? upgradeEmt(JSON.parse(saved)) : structuredClone(defaultData);
       } catch {
         return structuredClone(defaultData);
       }
@@ -777,6 +828,9 @@
     function openCategory(cat) {
       currentCategory = cat;
       document.getElementById("filter-title").textContent = cat === "emt" ? "EMT Study" : "Memorization";
+      document.getElementById("filter-subtitle").textContent = cat === "emt"
+        ? "Pick a chapter or study everything shuffled."
+        : "Pick a section or study everything shuffled.";
       const sections = appData[cat] || [];
       const allCount = sections.reduce((sum, s) => sum + (s.cards?.length || 0), 0);
       document.getElementById("filter-all-count").textContent = `${allCount} cards`;
@@ -784,18 +838,28 @@
       const listEl = document.getElementById("filter-sections-list");
       listEl.innerHTML = "";
 
+      let lastUnit = null;
       sections.forEach((sec, idx) => {
+        // Section headings only group the chapters; they are not decks
+        if (sec.unit && sec.unit !== lastUnit) {
+          const heading = document.createElement("h3");
+          heading.className = "pt-3 px-1 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400";
+          heading.textContent = sec.unit;
+          listEl.appendChild(heading);
+          lastUnit = sec.unit;
+        }
         const total = sec.cards.length;
         const done = sec.cards.filter(c => masteredIds.has(c.id)).length;
         const pct = total ? Math.round((done / total) * 100) : 0;
 
         const btn = document.createElement("button");
-        btn.className = "w-full text-left bg-white dark:bg-iosCardDark p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm active:scale-[0.98] transition";
+        btn.className = "w-full text-left disabled:opacity-60 bg-white dark:bg-iosCardDark p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm active:scale-[0.98] transition";
         btn.onclick = () => startSection(idx);
+        btn.disabled = !total;
         btn.innerHTML = `
           <div class="flex items-center justify-between mb-2">
             <span class="font-bold text-sm sm:text-base">${sec.section}</span>
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done}/${total}</span>
+            <span class="shrink-0 ml-3 text-xs font-semibold text-slate-500 dark:text-slate-400">${total ? `${done}/${total}` : "No cards yet"}</span>
           </div>
           <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${pct}%"></div>
@@ -1179,7 +1243,7 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          appData = parsed;
+          appData = upgradeEmt(parsed);
           document.getElementById("json-editor").value = JSON.stringify(appData, null, 2);
           saveData();
           setJsonStatus("Imported & saved cards.json!");
