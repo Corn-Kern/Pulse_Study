@@ -56,7 +56,11 @@
   function stop() { clearTimeout(timer); session = null; map = null; }
 
   /* ---------- Section menu ---------- */
-  async function open() {
+  let fromDaily = false; // Country of the Day can also be opened from the Daily section
+  const openDay = () => open(true);
+  async function open(daySection) {
+    fromDaily = daySection === true;
+    const start = () => fromDaily ? showDay(todayIndex()) : menu();
     stop();
     showView("view-countries");
     if (!data) {
@@ -65,13 +69,13 @@
       try { await load(); } catch {
         if (!root().classList.contains("hidden")) {
           draw(`${back("Home", "home")}<h2>${ALL}</h2><p>The maps didn't load. Connect to the internet and try again.</p><button class="go" data-a="retry">Try again</button>`);
-          act(root(), { home: () => goHome(), retry: open });
+          act(root(), { home: () => goHome(), retry: () => open(fromDaily) });
         }
         return;
       }
       if (root().classList.contains("hidden")) return; // left while it was loading
     }
-    menu();
+    start();
   }
   function menu() {
     stop();
@@ -363,7 +367,7 @@
     const fields = [["Capital", c.c], ["Neighbors", b.length ? list(b) : "No land borders with other countries on this list"], ["People", `About ${c.p} (${c.py} estimate)`], ["Good to know", c.f]];
     const past = [];
     for (let d = today; d >= 0 && past.length < data.daily.length; d--) past.push(d);
-    draw(`${back(ALL, "menu")}<h2>Country of the Day</h2>
+    draw(`${fromDaily ? back("Daily", "daily") : back(ALL, "menu")}<h2>Country of the Day</h2>
       <div class="panel day"><span class="flag" role="img" aria-label="Flag of ${esc(c.n)}">${flag(k)}</span><div><p class="big">${esc(c.n)}</p><p class="sub">${c.r} · ${dateOf(i)}</p></div></div>
       <div class="map short" id="cw-map"></div>
       <button class="go" data-a="all">Reveal all redacted</button>
@@ -376,7 +380,7 @@
     map.frame([k, ...c.b.filter(x => C[x].r === c.r)], ids(c.r));
     map.hot([k]);
     act(root(), {
-      menu, older: () => showDay(i - 1), newer: () => showDay(i + 1), day: d => showDay(Number(d)),
+      menu, daily: () => openDaily(), older: () => showDay(i - 1), newer: () => showDay(i + 1), day: d => showDay(Number(d)),
       all: (v, el) => { root().querySelectorAll(".fact").forEach(f => f.click()); el.style.visibility = "hidden"; },
       show: (n, el) => { el.lastChild.textContent = fields[n][1]; el.lastChild.className = "told"; }
     });
@@ -436,5 +440,5 @@
   @media(prefers-reduced-motion:reduce){.cw .map circle.ring{animation:none}}`;
   document.head.appendChild(css);
 
-  window.Countries = { open, stop, refreshPill };
+  window.Countries = { open, openDay, stop, refreshPill };
 })();

@@ -207,35 +207,17 @@
           </div>
         </button>
 
-        <!-- Word of the Day Card -->
-        <button onclick="window.WordOfDay?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
-          <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v14m0-14C10 4.5 7 4.5 4 5.5v14c3-1 6-1 8 .5 2-1.5 5-1.5 8-.5v-14c-3-1-6-1-8 .5z"/>
-            </svg>
+        <!-- Daily Card -->
+        <button onclick="openDaily()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path stroke-linecap="round" d="M8 3v4M16 3v4M4 10h16"/></svg>
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="font-bold text-lg">Word of the Day</h2>
-              <span id="stat-word-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"></span>
+              <h2 class="font-bold text-lg leading-tight">Daily</h2>
+              <span id="stat-daily-pill" class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300">4 new</span>
             </div>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">SAT, ACT & GRE vocabulary</p>
-          </div>
-        </button>
-
-        <!-- Daily Idioms Card -->
-        <button onclick="window.DailyIdioms?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
-          <div class="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5"/>
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-bold text-lg">Daily Idioms</h2>
-              <span id="stat-idiom-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300"></span>
-            </div>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Meanings, origins & sources</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Joke, word, idiom & country</p>
           </div>
         </button>
 
@@ -299,11 +281,111 @@
       </div>
     </section>
 
-    <!-- WORD OF THE DAY -->
-    <section id="view-word" class="hidden space-y-4">
+    <!-- DAILY -->
+    <section id="view-daily" class="hidden space-y-4">
       <button onclick="goHome()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         Home
+      </button>
+      <h2 class="text-2xl font-extrabold tracking-tight">Daily</h2>
+
+        <button onclick="window.JokeOfDay?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-lg leading-tight">Joke of the Day</h2>
+              <span id="stat-joke-pill" class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">New today</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">One for kids, one for adults</p>
+          </div>
+        </button>
+
+        <!-- Word of the Day Card -->
+        <button onclick="window.WordOfDay?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v14m0-14C10 4.5 7 4.5 4 5.5v14c3-1 6-1 8 .5 2-1.5 5-1.5 8-.5v-14c-3-1-6-1-8 .5z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-lg">Word of the Day</h2>
+              <span id="stat-word-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"></span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">SAT, ACT & GRE vocabulary</p>
+          </div>
+        </button>
+
+        <!-- Daily Idioms Card -->
+        <button onclick="window.DailyIdioms?.open()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-lg">Idiom of the Day</h2>
+              <span id="stat-idiom-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300"></span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Meanings, origins & sources</p>
+          </div>
+        </button>
+
+        <button onclick="window.Countries?.openDay()" class="w-full text-left bg-white dark:bg-iosCardDark p-5 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.98] transition flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 21V4M5 5c5-3 8 3 14 0v9c-6 3-9-3-14 0"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-lg leading-tight">Country of the Day</h2>
+              <span id="stat-daily-country-pill" class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">New today</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Meet one new country each day</p>
+          </div>
+        </button>
+
+    </section>
+
+    <!-- JOKE OF THE DAY -->
+    <section id="view-joke" class="hidden space-y-4">
+      <button onclick="openDaily()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Daily
+      </button>
+      <div class="text-center">
+        <h2 class="text-2xl font-extrabold tracking-tight">Joke of the Day</h2>
+        <p id="joke-date" class="text-sm text-slate-500 dark:text-slate-400"></p>
+        <button id="joke-all" onclick="window.JokeOfDay.revealAll()" class="reveal-all mt-3">Reveal all redacted</button>
+      </div>
+      <div id="joke-kid" class="bg-white dark:bg-iosCardDark rounded-3xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 space-y-3 text-center">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">For kids</h3>
+        <p class="joke-setup text-lg font-bold"></p>
+        <p class="joke-punchline text-lg leading-relaxed"></p>
+      </div>
+      <div id="joke-adult" class="bg-white dark:bg-iosCardDark rounded-3xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 space-y-3 text-center">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">18+</h3>
+        <button id="joke-adult-gate" onclick="window.JokeOfDay.showAdult()" class="w-full py-3 rounded-2xl bg-slate-200 dark:bg-slate-700 font-semibold text-sm">I'm 18 or older: show the joke</button>
+        <div id="joke-adult-body" class="hidden space-y-3">
+        <p class="joke-setup text-lg font-bold"></p>
+        <p class="joke-punchline text-lg leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="joke-older" onclick="window.JokeOfDay.older()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition disabled:opacity-40">← Older</button>
+        <button id="joke-newer" onclick="window.JokeOfDay.newer()" class="py-3.5 rounded-2xl bg-white dark:bg-iosCardDark border border-slate-200 dark:border-slate-800 font-semibold text-sm active:scale-95 transition disabled:opacity-40">Newer →</button>
+      </div>
+      <h3 class="font-bold text-lg pt-2">All jokes so far</h3>
+      <div id="joke-history" class="space-y-2"></div>
+    </section>
+
+    <!-- WORD OF THE DAY -->
+    <section id="view-word" class="hidden space-y-4">
+      <button onclick="openDaily()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Daily
       </button>
       <h2 class="text-2xl font-extrabold tracking-tight">Word of the Day</h2>
 
@@ -333,11 +415,11 @@
 
     <!-- DAILY IDIOMS -->
     <section id="view-idiom" class="hidden space-y-4">
-      <button onclick="goHome()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
+      <button onclick="openDaily()" class="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold text-sm py-1 active:opacity-70">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-        Home
+        Daily
       </button>
-      <h2 class="text-2xl font-extrabold tracking-tight">Daily Idioms</h2>
+      <h2 class="text-2xl font-extrabold tracking-tight">Idiom of the Day</h2>
 
       <div class="bg-white dark:bg-iosCardDark rounded-3xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 space-y-4" style="-webkit-user-select:text;user-select:text">
         <div class="text-center">
@@ -654,6 +736,7 @@
   <script src="wordofday.js"></script>
   <script src="countries.js"></script>
   <script src="idioms.js"></script>
+  <script src="jokes.js"></script>
   <script src="diagrams.js"></script>
   <script>
     /* =====================================================================
@@ -963,7 +1046,7 @@
     }
 
     function showView(id) {
-      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train", "view-word", "view-countries", "view-idiom"]
+      ["view-home", "view-filter", "view-study", "view-math-setup", "view-math-play", "view-math-summary", "view-brain", "view-train", "view-word", "view-countries", "view-idiom", "view-daily", "view-joke"]
         .forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       window.scrollTo(0, 0);
@@ -976,6 +1059,12 @@
       window.Countries?.stop();
       updateHomeStats();
       showView("view-home");
+    }
+
+    function openDaily() {
+      window.Countries?.stop();
+      updateHomeStats();
+      showView("view-daily");
     }
 
     function updateHomeStats() {
@@ -992,6 +1081,7 @@
       window.WordOfDay?.refreshPill();
       window.Countries?.refreshPill();
       window.DailyIdioms?.refreshPill();
+      window.JokeOfDay?.refreshPill();
     }
 
     /* =====================================================================
