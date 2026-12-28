@@ -1,41 +1,8 @@
 // Bird of the Day: one bird from the United States and one from abroad.
-// Text comes from each bird's eBird page. Photos and sounds are Macaulay Library (Cornell Lab) embeds, so they need internet.
+// The birds are in birds-data.js. Photos and sounds load from Wikimedia Commons, so they need internet.
 (() => {
   const START = [2026, 12, 27];
-  // Add new birds at the END of a list.
-  // page = eBird code, photo/sound = [Macaulay Library number, contributor]
-  const US = [
-    { name: "Northern Cardinal", sci: "Cardinalis cardinalis", page: "norcar", photo: [257386271, "Suzie McCann"], sound: [176241, "Geoffrey A. Keller"], heard: "Song recorded in Brown County, Indiana",
-      place: "Most of eastern North America, the southwestern U.S. and much of Mexico.", fact: "Males are entirely red with a black face. Females are mostly brownish with redder wings and tail." },
-    { name: "American Robin", sci: "Turdus migratorius", page: "amerob", photo: [222821411, "Alex Eberts"], sound: [230104131, "Jay McGowan"], heard: "Song recorded in Tompkins County, New York",
-      place: "Common across North America in gardens, parks, yards, fields and woods.", fact: "In fall and winter, robins form large flocks and gather in trees to roost or eat berries." },
-    { name: "Bald Eagle", sci: "Haliaeetus leucocephalus", page: "baleag", photo: [285750461, "Mason Maron"], sound: [92022701, "Paul Marvin"], heard: "Calls recorded in Brevard County, Florida",
-      place: "Hunts and scavenges near bodies of water.", fact: "Young eagles pass through several plumage stages, from fully dark brown to mottled with large white patches." },
-    { name: "Blue Jay", sci: "Cyanocitta cristata", page: "blujay", photo: [84878861, "Scott Martin"], sound: [232827071, "Wil Hershberger"], heard: "\"Pump-handle\" calls recorded in Berkeley County, West Virginia",
-      place: "Year-round throughout most of eastern North America.", fact: "Blue Jays often give themselves away with loud, harsh \"jay\" calls, and can be aggressive at bird feeders." },
-    { name: "Black-capped Chickadee", sci: "Poecile atricapillus", page: "bkcchi", photo: [47337851, "Scott Martin"], sound: [217850561, "Jay McGowan"], heard: "Dawn song recorded in Tompkins County, New York",
-      place: "Woodlands and backyards in the northern U.S. and Canada.", fact: "Its short, stubby bill is used to hammer open seeds." },
-    { name: "Great Horned Owl", sci: "Bubo virginianus", page: "grhowl", photo: [63942211, "Mary Rumple"], sound: [22874, "William R. Fish"], heard: "Song of a pair recorded in Monterey County, California",
-      place: "Dense woods, prairies, deserts with some trees, and wooded towns and suburbs.", fact: "Males and females often hoot back and forth in haunting duets." },
-    { name: "Common Loon", sci: "Gavia immer", page: "comloo", photo: [245172211, "Christian Hagenlocher"], sound: [72725, "David C. Evers"], heard: "Yodels recorded at Isle Royale, Michigan",
-      place: "Widespread in North America. Breeds on lakes and ponds in northern forests.", fact: "Breeding adults have a black head with an iridescent sheen and a boldly checkered back." }
-  ];
-  const ABROAD = [
-    { name: "European Robin", sci: "Erithacus rubecula", page: "eurrob1", photo: [34750391, "Ryan Schain"], sound: [546479051, "Miguel Aguilar"], heard: "Song recorded in Madrid, Spain",
-      place: "Forests, gardens, farmland hedges and heathland. This recording is from Spain.", fact: "It hops perkily on the ground, often flicking its wings and cocking its tail." },
-    { name: "Indian Peafowl", sci: "Pavo cristatus", page: "compea", photo: [42442871, "Bhaskar pandeti"], sound: [64792161, "Rajesh Radhakrishnan"], heard: "Calls recorded in Kerala, India",
-      place: "Forest, forest edge and farmland. This recording is from India.", fact: "Its loud, screaming \"may-yow\" calls are hard to miss." },
-    { name: "Common Cuckoo", sci: "Cuculus canorus", page: "comcuc", photo: [39678671, "Biju PB"], sound: [99000091, "Lakshminarasimha Ranganathan"], heard: "Calls recorded in Himachal Pradesh, India",
-      place: "Woodland, heathland, farmland and marshes. This recording is from India.", fact: "It lays its eggs in other birds' nests, especially those of pipits and reed warblers, which raise the young cuckoos." },
-    { name: "Superb Lyrebird", sci: "Menura novaehollandiae", page: "suplyr1", photo: [91564691, "John Daniels"], sound: [8003, "Newton Hobbs"], heard: "Song with mimicry recorded in the Australian Capital Territory",
-      place: "Rainforests of southeastern Australia.", fact: "It has a very powerful song and is known for mimicking other species." },
-    { name: "Rufous-bellied Kookaburra", sci: "Dacelo gaudichaud", page: "rubkoo1", photo: [47132531, "Nigel Voaden"], sound: [639588654, "Andrew Spencer"], heard: "Calls of a pair recorded in West Papua, Indonesia",
-      place: "Lowland forest. This recording is from Indonesia.", fact: "It waits in the lower levels of the forest, scanning for lizards and insects to catch." },
-    { name: "Channel-billed Toucan", sci: "Ramphastos vitellinus", page: "chbtou1", photo: [46778271, "Kacau Oliveira"], sound: [115315, "Curtis Marantz"], heard: "Song recorded in Espírito Santo, Brazil",
-      place: "Widespread across the lowlands of South America.", fact: "Throat color ranges from white to orange, and the bare skin around the eye from blue to red, depending on the population." },
-    { name: "Green Peafowl", sci: "Pavo muticus", page: "grepea1", photo: [177541701, ""], sound: [70666, "Arnoud B. van den Berg"], heard: "Calls recorded in East Java, Indonesia",
-      place: "Open tropical forests, often near water. This recording is from Indonesia.", fact: "Both sexes have glittering green necks, dark wings and a dark green crest held straight up." }
-  ];
+  const { US, ABROAD } = window.BIRD_DATA;
 
   const dateOf = i => new Date(START[0], START[1] - 1, START[2] + i);
   const dateText = i => dateOf(i).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -50,7 +17,7 @@
   const frame = (id, title) => `<iframe src="${asset(id)}/embed" title="${title}" loading="lazy" allow="autoplay; encrypted-media" class="w-full rounded-2xl bg-slate-100 dark:bg-slate-800" style="height:420px;border:0"></iframe>`;
   const credit = ([id, who]) => `${who ? who + " / " : ""}Macaulay Library at the Cornell Lab (ML${id})`;
 
-  const card = (label, b) => `
+  const embedCard = (label, b) => `
     <div class="bg-white dark:bg-iosCardDark rounded-3xl p-5 shadow-md border border-slate-200/80 dark:border-slate-800 space-y-4">
       <div class="text-center">${heading(label)}<h3 class="text-2xl font-extrabold">${b.name}</h3><p class="italic text-sm text-slate-500 dark:text-slate-400">${b.sci}</p></div>
       <div class="space-y-1">${heading("Photo")}${frame(b.photo[0], `Photo of ${b.name}`)}<p class="text-xs text-slate-500 dark:text-slate-400">${credit(b.photo)}</p></div>
@@ -62,6 +29,27 @@
         ${link(asset(b.photo[0]), "Photo on Macaulay Library")}
         ${link(asset(b.sound[0]), "Sound on Macaulay Library")}</div>
     </div>`;
+
+  // Openly licensed entry: photo/sound = [file URL, Commons page, credit, license, license URL]
+  const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const by = ([, page, who, lic, licUrl]) => `<p class="text-xs text-slate-500 dark:text-slate-400">${esc(who)} / <a class="underline" href="${esc(page)}" target="_blank" rel="noopener">Wikimedia Commons</a> / ${licUrl ? `<a class="underline" href="${esc(licUrl)}" target="_blank" rel="noopener">${esc(lic)}</a>` : esc(lic)}</p>`;
+  const offline = what => `this.outerHTML='<p class=&quot;text-sm text-slate-500 py-4 text-center&quot;>${what} could not load. Check your internet connection.</p>'`;
+  const block = (title, text) => `<div>${heading(title)}<p class="mt-1 leading-relaxed">${esc(text)}</p></div>`;
+
+  const openCard = (label, b) => `
+    <div class="bg-white dark:bg-iosCardDark rounded-3xl p-5 shadow-md border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div class="text-center">${heading(label)}<h3 class="text-2xl font-extrabold">${esc(b.name)}</h3><p class="italic text-sm text-slate-500 dark:text-slate-400">${esc(b.sci)}</p></div>
+      <div class="space-y-1">${heading("Photo")}<img src="${esc(b.photo[0])}" alt="Photo of ${esc(b.name)}" class="w-full rounded-2xl bg-slate-100 dark:bg-slate-800 object-contain" style="max-height:420px" onerror="${offline("Photo")}">${by(b.photo)}</div>
+      <div class="space-y-1">${heading("Sound")}<audio controls preload="none" src="${esc(b.sound[0])}" class="w-full" aria-label="Sound of ${esc(b.name)}" onerror="${offline("Sound")}"></audio>${by(b.sound)}</div>
+      ${block("Location", b.place)}
+      ${block("Biome", b.biome)}
+      ${block("Fact", b.fact)}
+      <div class="text-sm">${heading("Sources")}
+        ${link(esc(b.wiki), `Wikipedia: ${esc(b.name)} (CC BY-SA 4.0)`)}
+        ${b.xc ? link(esc(b.xc), "Recording on xeno-canto") : ""}
+        ${link("https://doi.org/10.1111/ele.13898", "Habitat and range check: AVONET")}</div>
+    </div>`;
+  const card = (label, b) => b.wiki ? openCard(label, b) : embedCard(label, b);
 
   const el = id => document.getElementById(id);
   let index = 0;
